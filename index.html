@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Карта с адресами и фото (OSM + Leaflet)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+      #map {
+        height: 600px;
+        width: 100%;
+      }
+      .popup-img {
+        width: 200px;
+        border-radius: 6px;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Карта объектов с фото</h2>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+      // === Ваш список мест ===
+      const places = [
+        {
+          address: "34497 Korbach, Germany",
+          name: "Viktor Verbivskyi",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09F55B1FC5-5f84c0dc8753-512",
+        },
+        {
+          address: "45768 Marl, Germany",
+          name: "Roman Tsiuniak",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09FC8LMPU4-ee18dd537ccf-512",
+        },
+        {
+          address: "46242 Bottrop, Germany",
+          name: "Veronika Ostroverch",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09FC6GME6Q-g17c27902821-512",
+        },
+        {
+          address: "26125 Oldenburg, Niedersachsen, Germany",
+          name: "Svitlana Mazorchuk",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09F8128VML-g2d1c93e0f68-512",
+        },
+        {
+          address: "41849 Wassenberg, Germany",
+          name: "Serhii Maksymov",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09FMEMFKED-g8082d5fbcdb-512",
+        },
+        {
+          address: "53757 Sankt Augustin, Germany",
+          name: "Serghei Granici",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09G0KELF24-g0c2fba6f9e1-512",
+        },
+        {
+          address: "51427 Bergisch Gladbach, Germany",
+          name: "Oleksandr Marchuk",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09G0H6H9ME-46ef53e5686c-512",
+        },
+        {
+          address: "59063 Hamm, Germany",
+          name: "Diana Samokhina",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09F55N5W1K-3b0b29a3463e-512",
+        },
+        {
+          address: "33818 Leopoldshöhe, Germany",
+          name: "Artem Kutsan",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09G0J1M2L8-edf066cdb9df-512",
+        },
+        {
+          address: "88709 Meersburg, Germany",
+          name: "Almira Tolstova",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09FC6H0J5S-gc8db3696fc7-512",
+        },
+        {
+          address: "10117 Berlin, Germany",
+          name: "Alina Dobroskok",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09FMG3A6HF-22eebb82b8cb-512",
+        },
+        {
+          address: "Wien, Österreich",
+          name: "Амина Яссин",
+          img: "https://ca.slack-edge.com/T05P497HJ3A-U09ET8EU7GX-g08abf20b72a-512",
+        },
+      ];
+
+      // === Инициализация карты ===
+      // const map = L.map("map").setView([50.1073085, 8.6623019], 6);
+      const map = L.map("map").setView([50.9724954, 11.0358098], 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "© OpenStreetMap contributors",
+      }).addTo(map);
+
+      // === Функция для получения координат по адресу ===
+      async function geocode(address) {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+          address
+        )}`;
+        const resp = await fetch(url, { headers: { "User-Agent": "DemoApp" } });
+        const data = await resp.json();
+        return data.length > 0
+          ? [parseFloat(data[0].lat), parseFloat(data[0].lon)]
+          : null;
+      }
+
+      // === Добавление маркеров ===
+      async function addMarkers() {
+        for (let place of places) {
+          const coords = await geocode(place.address);
+          if (!coords) {
+            console.warn("Не найден адрес:", place.address);
+            continue;
+          }
+          L.marker(coords).addTo(map).bindPopup(`
+            <b>${place.name}</b><br>
+            <small>${place.address}</small><br>
+            <img src="${place.img}" class="popup-img">
+          `);
+        }
+      }
+
+      addMarkers();
+    </script>
+  </body>
+</html>
